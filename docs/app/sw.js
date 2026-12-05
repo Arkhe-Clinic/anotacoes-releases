@@ -43,3 +43,16 @@ self.addEventListener("fetch", (event) => {
     }),
   );
 });
+
+// Toque num aviso (tarefa nova, comentário): abre o app na página.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const page = event.notification.data && event.notification.data.page;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const url = self.registration.scope + (page ? "#/p/" + page : "");
+      for (const c of list) if ("focus" in c) return c.navigate ? c.navigate(url).then((w) => (w || c).focus()) : c.focus();
+      return self.clients.openWindow(url);
+    }),
+  );
+});
